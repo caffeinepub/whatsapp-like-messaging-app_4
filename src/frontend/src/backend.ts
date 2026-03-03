@@ -89,11 +89,217 @@ export class ExternalBlob {
         return this;
     }
 }
-export interface backendInterface {
-    ping(): Promise<void>;
+export type UserId = string;
+export interface TypingIndicator {
+    userId: UserId;
+    conversationId: ConversationId;
+    isTyping: boolean;
 }
+export type Time = bigint;
+export type MessageId = bigint;
+export interface Message {
+    id: MessageId;
+    status: MessageStatus;
+    content: string;
+    conversationId: ConversationId;
+    timestamp: Time;
+    senderId: UserId;
+}
+export interface Conversation {
+    id: ConversationId;
+    participantA: UserId;
+    participantB: UserId;
+    createdAt: Time;
+}
+export interface UserProfile {
+    displayName: string;
+    userId: UserId;
+    isOnline: boolean;
+    phoneNumber: string;
+    lastSeen: Time;
+}
+export type ConversationId = bigint;
+export enum MessageStatus {
+    read = "read",
+    sent = "sent",
+    delivered = "delivered"
+}
+export interface backendInterface {
+    createConversation(participantA: UserId, participantB: UserId): Promise<Conversation | null>;
+    createUser(userId: UserId, phoneNumber: string, displayName: string): Promise<boolean>;
+    getAllUsers(): Promise<Array<UserProfile>>;
+    getConversation(conversationId: ConversationId): Promise<Conversation | null>;
+    getConversations(userId: UserId): Promise<Array<Conversation>>;
+    getLastNMessages(conversationId: ConversationId, n: bigint): Promise<Array<Message>>;
+    getLastSeen(userId: UserId): Promise<Time | null>;
+    getMessages(conversationId: ConversationId): Promise<Array<Message>>;
+    getTypingIndicator(conversationId: ConversationId): Promise<TypingIndicator | null>;
+    getUserPresence(userId: UserId): Promise<boolean | null>;
+    getUserProfile(userId: UserId): Promise<UserProfile | null>;
+    ping(): Promise<void>;
+    sendMessage(conversationId: ConversationId, senderId: UserId, content: string): Promise<Message | null>;
+    setTypingIndicator(userId: UserId, conversationId: ConversationId, isTyping: boolean): Promise<void>;
+    setUserOffline(userId: UserId): Promise<boolean>;
+    setUserOnline(userId: UserId): Promise<boolean>;
+    updateMessageStatus(conversationId: ConversationId, messageId: MessageId, status: MessageStatus): Promise<boolean>;
+}
+import type { Conversation as _Conversation, ConversationId as _ConversationId, Message as _Message, MessageId as _MessageId, MessageStatus as _MessageStatus, Time as _Time, TypingIndicator as _TypingIndicator, UserId as _UserId, UserProfile as _UserProfile } from "./declarations/backend.did.d.ts";
 export class Backend implements backendInterface {
     constructor(private actor: ActorSubclass<_SERVICE>, private _uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, private _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, private processError?: (error: unknown) => never){}
+    async createConversation(arg0: UserId, arg1: UserId): Promise<Conversation | null> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.createConversation(arg0, arg1);
+                return from_candid_opt_n1(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.createConversation(arg0, arg1);
+            return from_candid_opt_n1(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async createUser(arg0: UserId, arg1: string, arg2: string): Promise<boolean> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.createUser(arg0, arg1, arg2);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.createUser(arg0, arg1, arg2);
+            return result;
+        }
+    }
+    async getAllUsers(): Promise<Array<UserProfile>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getAllUsers();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getAllUsers();
+            return result;
+        }
+    }
+    async getConversation(arg0: ConversationId): Promise<Conversation | null> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getConversation(arg0);
+                return from_candid_opt_n1(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getConversation(arg0);
+            return from_candid_opt_n1(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getConversations(arg0: UserId): Promise<Array<Conversation>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getConversations(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getConversations(arg0);
+            return result;
+        }
+    }
+    async getLastNMessages(arg0: ConversationId, arg1: bigint): Promise<Array<Message>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getLastNMessages(arg0, arg1);
+                return from_candid_vec_n2(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getLastNMessages(arg0, arg1);
+            return from_candid_vec_n2(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getLastSeen(arg0: UserId): Promise<Time | null> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getLastSeen(arg0);
+                return from_candid_opt_n7(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getLastSeen(arg0);
+            return from_candid_opt_n7(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getMessages(arg0: ConversationId): Promise<Array<Message>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getMessages(arg0);
+                return from_candid_vec_n2(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getMessages(arg0);
+            return from_candid_vec_n2(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getTypingIndicator(arg0: ConversationId): Promise<TypingIndicator | null> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getTypingIndicator(arg0);
+                return from_candid_opt_n8(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getTypingIndicator(arg0);
+            return from_candid_opt_n8(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getUserPresence(arg0: UserId): Promise<boolean | null> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getUserPresence(arg0);
+                return from_candid_opt_n9(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getUserPresence(arg0);
+            return from_candid_opt_n9(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getUserProfile(arg0: UserId): Promise<UserProfile | null> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getUserProfile(arg0);
+                return from_candid_opt_n10(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getUserProfile(arg0);
+            return from_candid_opt_n10(this._uploadFile, this._downloadFile, result);
+        }
+    }
     async ping(): Promise<void> {
         if (this.processError) {
             try {
@@ -108,6 +314,154 @@ export class Backend implements backendInterface {
             return result;
         }
     }
+    async sendMessage(arg0: ConversationId, arg1: UserId, arg2: string): Promise<Message | null> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.sendMessage(arg0, arg1, arg2);
+                return from_candid_opt_n11(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.sendMessage(arg0, arg1, arg2);
+            return from_candid_opt_n11(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async setTypingIndicator(arg0: UserId, arg1: ConversationId, arg2: boolean): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.setTypingIndicator(arg0, arg1, arg2);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.setTypingIndicator(arg0, arg1, arg2);
+            return result;
+        }
+    }
+    async setUserOffline(arg0: UserId): Promise<boolean> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.setUserOffline(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.setUserOffline(arg0);
+            return result;
+        }
+    }
+    async setUserOnline(arg0: UserId): Promise<boolean> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.setUserOnline(arg0);
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.setUserOnline(arg0);
+            return result;
+        }
+    }
+    async updateMessageStatus(arg0: ConversationId, arg1: MessageId, arg2: MessageStatus): Promise<boolean> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.updateMessageStatus(arg0, arg1, to_candid_MessageStatus_n12(this._uploadFile, this._downloadFile, arg2));
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.updateMessageStatus(arg0, arg1, to_candid_MessageStatus_n12(this._uploadFile, this._downloadFile, arg2));
+            return result;
+        }
+    }
+}
+function from_candid_MessageStatus_n5(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _MessageStatus): MessageStatus {
+    return from_candid_variant_n6(_uploadFile, _downloadFile, value);
+}
+function from_candid_Message_n3(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Message): Message {
+    return from_candid_record_n4(_uploadFile, _downloadFile, value);
+}
+function from_candid_opt_n1(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_Conversation]): Conversation | null {
+    return value.length === 0 ? null : value[0];
+}
+function from_candid_opt_n10(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_UserProfile]): UserProfile | null {
+    return value.length === 0 ? null : value[0];
+}
+function from_candid_opt_n11(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_Message]): Message | null {
+    return value.length === 0 ? null : from_candid_Message_n3(_uploadFile, _downloadFile, value[0]);
+}
+function from_candid_opt_n7(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_Time]): Time | null {
+    return value.length === 0 ? null : value[0];
+}
+function from_candid_opt_n8(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_TypingIndicator]): TypingIndicator | null {
+    return value.length === 0 ? null : value[0];
+}
+function from_candid_opt_n9(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [boolean]): boolean | null {
+    return value.length === 0 ? null : value[0];
+}
+function from_candid_record_n4(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    id: _MessageId;
+    status: _MessageStatus;
+    content: string;
+    conversationId: _ConversationId;
+    timestamp: _Time;
+    senderId: _UserId;
+}): {
+    id: MessageId;
+    status: MessageStatus;
+    content: string;
+    conversationId: ConversationId;
+    timestamp: Time;
+    senderId: UserId;
+} {
+    return {
+        id: value.id,
+        status: from_candid_MessageStatus_n5(_uploadFile, _downloadFile, value.status),
+        content: value.content,
+        conversationId: value.conversationId,
+        timestamp: value.timestamp,
+        senderId: value.senderId
+    };
+}
+function from_candid_variant_n6(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+    read: null;
+} | {
+    sent: null;
+} | {
+    delivered: null;
+}): MessageStatus {
+    return "read" in value ? MessageStatus.read : "sent" in value ? MessageStatus.sent : "delivered" in value ? MessageStatus.delivered : value;
+}
+function from_candid_vec_n2(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_Message>): Array<Message> {
+    return value.map((x)=>from_candid_Message_n3(_uploadFile, _downloadFile, x));
+}
+function to_candid_MessageStatus_n12(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: MessageStatus): _MessageStatus {
+    return to_candid_variant_n13(_uploadFile, _downloadFile, value);
+}
+function to_candid_variant_n13(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: MessageStatus): {
+    read: null;
+} | {
+    sent: null;
+} | {
+    delivered: null;
+} {
+    return value == MessageStatus.read ? {
+        read: null
+    } : value == MessageStatus.sent ? {
+        sent: null
+    } : value == MessageStatus.delivered ? {
+        delivered: null
+    } : value;
 }
 export interface CreateActorOptions {
     agent?: Agent;

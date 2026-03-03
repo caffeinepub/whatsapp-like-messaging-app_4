@@ -8,12 +8,168 @@
 
 import { IDL } from '@icp-sdk/core/candid';
 
-export const idlService = IDL.Service({ 'ping' : IDL.Func([], [], ['query']) });
+export const UserId = IDL.Text;
+export const ConversationId = IDL.Nat;
+export const Time = IDL.Int;
+export const Conversation = IDL.Record({
+  'id' : ConversationId,
+  'participantA' : UserId,
+  'participantB' : UserId,
+  'createdAt' : Time,
+});
+export const UserProfile = IDL.Record({
+  'displayName' : IDL.Text,
+  'userId' : UserId,
+  'isOnline' : IDL.Bool,
+  'phoneNumber' : IDL.Text,
+  'lastSeen' : Time,
+});
+export const MessageId = IDL.Nat;
+export const MessageStatus = IDL.Variant({
+  'read' : IDL.Null,
+  'sent' : IDL.Null,
+  'delivered' : IDL.Null,
+});
+export const Message = IDL.Record({
+  'id' : MessageId,
+  'status' : MessageStatus,
+  'content' : IDL.Text,
+  'conversationId' : ConversationId,
+  'timestamp' : Time,
+  'senderId' : UserId,
+});
+export const TypingIndicator = IDL.Record({
+  'userId' : UserId,
+  'conversationId' : ConversationId,
+  'isTyping' : IDL.Bool,
+});
+
+export const idlService = IDL.Service({
+  'createConversation' : IDL.Func(
+      [UserId, UserId],
+      [IDL.Opt(Conversation)],
+      [],
+    ),
+  'createUser' : IDL.Func([UserId, IDL.Text, IDL.Text], [IDL.Bool], []),
+  'getAllUsers' : IDL.Func([], [IDL.Vec(UserProfile)], ['query']),
+  'getConversation' : IDL.Func(
+      [ConversationId],
+      [IDL.Opt(Conversation)],
+      ['query'],
+    ),
+  'getConversations' : IDL.Func([UserId], [IDL.Vec(Conversation)], ['query']),
+  'getLastNMessages' : IDL.Func(
+      [ConversationId, IDL.Nat],
+      [IDL.Vec(Message)],
+      ['query'],
+    ),
+  'getLastSeen' : IDL.Func([UserId], [IDL.Opt(Time)], ['query']),
+  'getMessages' : IDL.Func([ConversationId], [IDL.Vec(Message)], ['query']),
+  'getTypingIndicator' : IDL.Func(
+      [ConversationId],
+      [IDL.Opt(TypingIndicator)],
+      ['query'],
+    ),
+  'getUserPresence' : IDL.Func([UserId], [IDL.Opt(IDL.Bool)], ['query']),
+  'getUserProfile' : IDL.Func([UserId], [IDL.Opt(UserProfile)], ['query']),
+  'ping' : IDL.Func([], [], ['query']),
+  'sendMessage' : IDL.Func(
+      [ConversationId, UserId, IDL.Text],
+      [IDL.Opt(Message)],
+      [],
+    ),
+  'setTypingIndicator' : IDL.Func([UserId, ConversationId, IDL.Bool], [], []),
+  'setUserOffline' : IDL.Func([UserId], [IDL.Bool], []),
+  'setUserOnline' : IDL.Func([UserId], [IDL.Bool], []),
+  'updateMessageStatus' : IDL.Func(
+      [ConversationId, MessageId, MessageStatus],
+      [IDL.Bool],
+      [],
+    ),
+});
 
 export const idlInitArgs = [];
 
 export const idlFactory = ({ IDL }) => {
-  return IDL.Service({ 'ping' : IDL.Func([], [], ['query']) });
+  const UserId = IDL.Text;
+  const ConversationId = IDL.Nat;
+  const Time = IDL.Int;
+  const Conversation = IDL.Record({
+    'id' : ConversationId,
+    'participantA' : UserId,
+    'participantB' : UserId,
+    'createdAt' : Time,
+  });
+  const UserProfile = IDL.Record({
+    'displayName' : IDL.Text,
+    'userId' : UserId,
+    'isOnline' : IDL.Bool,
+    'phoneNumber' : IDL.Text,
+    'lastSeen' : Time,
+  });
+  const MessageId = IDL.Nat;
+  const MessageStatus = IDL.Variant({
+    'read' : IDL.Null,
+    'sent' : IDL.Null,
+    'delivered' : IDL.Null,
+  });
+  const Message = IDL.Record({
+    'id' : MessageId,
+    'status' : MessageStatus,
+    'content' : IDL.Text,
+    'conversationId' : ConversationId,
+    'timestamp' : Time,
+    'senderId' : UserId,
+  });
+  const TypingIndicator = IDL.Record({
+    'userId' : UserId,
+    'conversationId' : ConversationId,
+    'isTyping' : IDL.Bool,
+  });
+  
+  return IDL.Service({
+    'createConversation' : IDL.Func(
+        [UserId, UserId],
+        [IDL.Opt(Conversation)],
+        [],
+      ),
+    'createUser' : IDL.Func([UserId, IDL.Text, IDL.Text], [IDL.Bool], []),
+    'getAllUsers' : IDL.Func([], [IDL.Vec(UserProfile)], ['query']),
+    'getConversation' : IDL.Func(
+        [ConversationId],
+        [IDL.Opt(Conversation)],
+        ['query'],
+      ),
+    'getConversations' : IDL.Func([UserId], [IDL.Vec(Conversation)], ['query']),
+    'getLastNMessages' : IDL.Func(
+        [ConversationId, IDL.Nat],
+        [IDL.Vec(Message)],
+        ['query'],
+      ),
+    'getLastSeen' : IDL.Func([UserId], [IDL.Opt(Time)], ['query']),
+    'getMessages' : IDL.Func([ConversationId], [IDL.Vec(Message)], ['query']),
+    'getTypingIndicator' : IDL.Func(
+        [ConversationId],
+        [IDL.Opt(TypingIndicator)],
+        ['query'],
+      ),
+    'getUserPresence' : IDL.Func([UserId], [IDL.Opt(IDL.Bool)], ['query']),
+    'getUserProfile' : IDL.Func([UserId], [IDL.Opt(UserProfile)], ['query']),
+    'ping' : IDL.Func([], [], ['query']),
+    'sendMessage' : IDL.Func(
+        [ConversationId, UserId, IDL.Text],
+        [IDL.Opt(Message)],
+        [],
+      ),
+    'setTypingIndicator' : IDL.Func([UserId, ConversationId, IDL.Bool], [], []),
+    'setUserOffline' : IDL.Func([UserId], [IDL.Bool], []),
+    'setUserOnline' : IDL.Func([UserId], [IDL.Bool], []),
+    'updateMessageStatus' : IDL.Func(
+        [ConversationId, MessageId, MessageStatus],
+        [IDL.Bool],
+        [],
+      ),
+  });
 };
 
 export const init = ({ IDL }) => { return []; };

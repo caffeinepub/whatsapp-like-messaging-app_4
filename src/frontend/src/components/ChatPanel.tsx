@@ -13,19 +13,16 @@ import {
   Send,
   Video,
 } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useChat } from "../context/ChatContext";
-import type { Message } from "../data/mockData";
+import { getAvatarColor, getInitials } from "../context/ChatContext";
 import { UserAvatar } from "./Avatar";
 import { EmojiPicker } from "./EmojiPicker";
 import { MessageBubble } from "./MessageBubble";
 
-interface DateGroup {
-  dateLabel: string;
-  messages: Message[];
-}
-
-function getDateLabel(date: Date): string {
+function getDateLabel(timestamp: bigint): string {
+  const date = new Date(Number(timestamp) / 1_000_000);
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const yesterday = new Date(today);
@@ -46,23 +43,6 @@ function getDateLabel(date: Date): string {
   });
 }
 
-function groupMessagesByDate(messages: Message[]): DateGroup[] {
-  const groups: DateGroup[] = [];
-  let currentLabel = "";
-
-  for (const msg of messages) {
-    const label = getDateLabel(msg.timestamp);
-    if (label !== currentLabel) {
-      currentLabel = label;
-      groups.push({ dateLabel: label, messages: [msg] });
-    } else {
-      groups[groups.length - 1].messages.push(msg);
-    }
-  }
-
-  return groups;
-}
-
 function DateSeparator({ label }: { label: string }) {
   return (
     <div className="flex items-center justify-center my-4">
@@ -73,13 +53,42 @@ function DateSeparator({ label }: { label: string }) {
   );
 }
 
+function TypingIndicator() {
+  return (
+    <div className="flex justify-start mb-2">
+      <div className="bg-white rounded-xl rounded-tl-sm px-4 py-3 shadow-sm flex items-center gap-1">
+        {[0, 1, 2].map((i) => (
+          <motion.div
+            key={i}
+            className="w-2 h-2 rounded-full"
+            style={{ backgroundColor: "oklch(0.65 0 0)" }}
+            animate={{ y: [0, -4, 0] }}
+            transition={{
+              duration: 0.7,
+              repeat: Number.POSITIVE_INFINITY,
+              delay: i * 0.15,
+            }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 interface ChatPanelProps {
   onBack?: () => void;
   isMobile?: boolean;
 }
 
 export function ChatPanel({ onBack, isMobile }: ChatPanelProps) {
-  const { activeConversation, activeContact, sendMessage } = useChat();
+  const {
+    activeConversation,
+    activeContact,
+    messages,
+    isTyping,
+    sendMessage,
+    startCall,
+  } = useChat();
   const [inputText, setInputText] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -121,7 +130,33 @@ export function ChatPanel({ onBack, isMobile }: ChatPanelProps) {
   // biome-ignore lint/correctness/useExhaustiveDependencies: scroll on message count change
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [activeConversation?.messages.length]);
+  }, [messages.length, isTyping]);
+
+  // Group messages by date
+  const groups: Array<{ dateLabel: string; messageIndices: number[] }> = [];
+  let currentLabel = "";
+  for (let i = 0; i < messages.length; i++) {
+    const label = getDateLabel(messages[i].timestamp);
+    if (label !== currentLabel) {
+      currentLabel = label;
+      groups.push({ dateLabel: label, messageIndices: [i] });
+    } else {
+      groups[groups.length - 1].messageIndices.push(i);
+    }
+  }
+
+  const contactName = activeContact?.displayName ?? "";
+  const contactInitials = getInitials(contactName);
+  const contactAvatarColor = activeContact
+    ? getAvatarColor(activeContact.userId)
+    : "bg-gray-400";
+  const contactOnline = activeContact?.isOnline ?? false;
+  const contactLastSeen = activeContact?.lastSeen
+    ? new Date(Number(activeContact.lastSeen) / 1_000_000).toLocaleTimeString(
+        [],
+        { hour: "2-digit", minute: "2-digit" },
+      )
+    : null;
 
   // No conversation selected
   if (!activeConversation || !activeContact) {
@@ -139,12 +174,12 @@ export function ChatPanel({ onBack, isMobile }: ChatPanelProps) {
           </div>
           <div>
             <h2 className="text-2xl font-semibold text-gray-700 mb-2">
-              WhatsApp Web
+              WaChat
             </h2>
             <p className="text-sm text-muted-foreground leading-relaxed">
-              Send and receive messages without keeping your phone online.
+              Select a conversation to start chatting.
               <br />
-              Use WhatsApp on up to 4 linked devices.
+              Your messages are end-to-end encrypted.
             </p>
           </div>
           <div className="flex items-center gap-2 mt-2">
@@ -158,8 +193,6 @@ export function ChatPanel({ onBack, isMobile }: ChatPanelProps) {
       </div>
     );
   }
-
-  const groups = groupMessagesByDate(activeConversation.messages);
 
   return (
     <div data-ocid="chat.panel" className="flex-1 flex flex-col min-h-0">
@@ -179,19 +212,23 @@ export function ChatPanel({ onBack, isMobile }: ChatPanelProps) {
         )}
 
         <UserAvatar
-          initials={activeContact.initials}
-          color={activeContact.avatarColor}
-          online={activeContact.online}
+          initials={contactInitials}
+          color={contactAvatarColor}
+          online={contactOnline}
         />
 
         <div className="flex-1 min-w-0">
           <p className="font-semibold text-sm text-white leading-tight">
-            {activeContact.name}
+            {contactName}
           </p>
           <p className="text-xs text-green-200 leading-tight">
-            {activeContact.online
-              ? "online"
-              : (activeContact.lastSeen ?? "offline")}
+            {isTyping
+              ? "typing..."
+              : contactOnline
+                ? "online"
+                : contactLastSeen
+                  ? `last seen today at ${contactLastSeen}`
+                  : "offline"}
           </p>
         </div>
 
@@ -206,7 +243,8 @@ export function ChatPanel({ onBack, isMobile }: ChatPanelProps) {
           </button>
           <button
             type="button"
-            data-ocid="chat.call_button"
+            data-ocid="chat.voice_call_button"
+            onClick={() => startCall("voice", activeContact)}
             className="w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition-colors"
             title="Voice call"
           >
@@ -214,7 +252,8 @@ export function ChatPanel({ onBack, isMobile }: ChatPanelProps) {
           </button>
           <button
             type="button"
-            data-ocid="chat.video_button"
+            data-ocid="chat.video_call_button"
+            onClick={() => startCall("video", activeContact)}
             className="w-9 h-9 rounded-full flex items-center justify-center text-white/80 hover:text-white hover:bg-white/10 transition-colors"
             title="Video call"
           >
@@ -246,14 +285,52 @@ export function ChatPanel({ onBack, isMobile }: ChatPanelProps) {
         className="flex-1 overflow-y-auto scrollbar-thin px-4 md:px-16 py-4"
         style={{ backgroundColor: "oklch(0.95 0.01 220)" }}
       >
-        {groups.map((group) => (
-          <div key={group.dateLabel}>
-            <DateSeparator label={group.dateLabel} />
-            {group.messages.map((msg) => (
-              <MessageBubble key={msg.id} message={msg} />
-            ))}
+        {messages.length === 0 ? (
+          <div
+            data-ocid="chat.messages.empty_state"
+            className="flex flex-col items-center justify-center h-full py-16 text-center"
+          >
+            <div
+              className="w-14 h-14 rounded-full flex items-center justify-center mb-3"
+              style={{ backgroundColor: "oklch(0.92 0.03 150)" }}
+            >
+              <MessageCircle
+                size={24}
+                style={{ color: "oklch(0.52 0.18 148)" }}
+              />
+            </div>
+            <p className="text-sm text-gray-500">
+              No messages yet. Say hello! 👋
+            </p>
           </div>
-        ))}
+        ) : (
+          groups.map((group) => (
+            <div key={group.dateLabel}>
+              <DateSeparator label={group.dateLabel} />
+              {group.messageIndices.map((idx) => (
+                <MessageBubble
+                  key={messages[idx].id.toString()}
+                  message={messages[idx]}
+                />
+              ))}
+            </div>
+          ))
+        )}
+
+        {/* Typing indicator */}
+        <AnimatePresence>
+          {isTyping && (
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 8 }}
+              transition={{ duration: 0.2 }}
+            >
+              <TypingIndicator />
+            </motion.div>
+          )}
+        </AnimatePresence>
+
         <div ref={bottomRef} className="h-1" />
       </div>
 

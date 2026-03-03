@@ -10,7 +10,64 @@ import type { ActorMethod } from '@icp-sdk/core/agent';
 import type { IDL } from '@icp-sdk/core/candid';
 import type { Principal } from '@icp-sdk/core/principal';
 
-export interface _SERVICE { 'ping' : ActorMethod<[], undefined> }
+export interface Conversation {
+  'id' : ConversationId,
+  'participantA' : UserId,
+  'participantB' : UserId,
+  'createdAt' : Time,
+}
+export type ConversationId = bigint;
+export interface Message {
+  'id' : MessageId,
+  'status' : MessageStatus,
+  'content' : string,
+  'conversationId' : ConversationId,
+  'timestamp' : Time,
+  'senderId' : UserId,
+}
+export type MessageId = bigint;
+export type MessageStatus = { 'read' : null } |
+  { 'sent' : null } |
+  { 'delivered' : null };
+export type Time = bigint;
+export interface TypingIndicator {
+  'userId' : UserId,
+  'conversationId' : ConversationId,
+  'isTyping' : boolean,
+}
+export type UserId = string;
+export interface UserProfile {
+  'displayName' : string,
+  'userId' : UserId,
+  'isOnline' : boolean,
+  'phoneNumber' : string,
+  'lastSeen' : Time,
+}
+export interface _SERVICE {
+  'createConversation' : ActorMethod<[UserId, UserId], [] | [Conversation]>,
+  'createUser' : ActorMethod<[UserId, string, string], boolean>,
+  'getAllUsers' : ActorMethod<[], Array<UserProfile>>,
+  'getConversation' : ActorMethod<[ConversationId], [] | [Conversation]>,
+  'getConversations' : ActorMethod<[UserId], Array<Conversation>>,
+  'getLastNMessages' : ActorMethod<[ConversationId, bigint], Array<Message>>,
+  'getLastSeen' : ActorMethod<[UserId], [] | [Time]>,
+  'getMessages' : ActorMethod<[ConversationId], Array<Message>>,
+  'getTypingIndicator' : ActorMethod<[ConversationId], [] | [TypingIndicator]>,
+  'getUserPresence' : ActorMethod<[UserId], [] | [boolean]>,
+  'getUserProfile' : ActorMethod<[UserId], [] | [UserProfile]>,
+  'ping' : ActorMethod<[], undefined>,
+  'sendMessage' : ActorMethod<[ConversationId, UserId, string], [] | [Message]>,
+  'setTypingIndicator' : ActorMethod<
+    [UserId, ConversationId, boolean],
+    undefined
+  >,
+  'setUserOffline' : ActorMethod<[UserId], boolean>,
+  'setUserOnline' : ActorMethod<[UserId], boolean>,
+  'updateMessageStatus' : ActorMethod<
+    [ConversationId, MessageId, MessageStatus],
+    boolean
+  >,
+}
 export declare const idlService: IDL.ServiceClass;
 export declare const idlInitArgs: IDL.Type[];
 export declare const idlFactory: IDL.InterfaceFactory;
