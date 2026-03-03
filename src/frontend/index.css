@@ -1,0 +1,129 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("/assets/fonts/PlusJakartaSans[wght].woff2") format("woff2");
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer base {
+  :root {
+    --radius: 0.5rem;
+
+    /* WhatsApp-inspired green palette */
+    --wa-green: 0.55 0.17 150;
+    --wa-green-dark: 0.35 0.12 150;
+    --wa-green-sent: 0.88 0.07 150;
+    --wa-green-badge: 0.52 0.18 148;
+
+    /* Backgrounds */
+    --wa-chat-bg: 0.95 0.01 220;
+    --wa-sidebar-bg: 1 0 0;
+    --wa-search-bg: 0.96 0 0;
+    --wa-input-area: 0.95 0 0;
+    --wa-hover: 0.97 0 0;
+    --wa-active: 0.94 0.005 220;
+
+    /* Text */
+    --wa-text-primary: 0.15 0 0;
+    --wa-text-secondary: 0.52 0 0;
+    --wa-text-white: 1 0 0;
+
+    /* shadcn tokens */
+    --background: 1 0 0;
+    --foreground: 0.15 0 0;
+    --card: 1 0 0;
+    --card-foreground: 0.15 0 0;
+    --popover: 1 0 0;
+    --popover-foreground: 0.15 0 0;
+    --primary: 0.55 0.17 150;
+    --primary-foreground: 1 0 0;
+    --secondary: 0.96 0 0;
+    --secondary-foreground: 0.15 0 0;
+    --muted: 0.96 0 0;
+    --muted-foreground: 0.52 0 0;
+    --accent: 0.94 0.005 220;
+    --accent-foreground: 0.15 0 0;
+    --destructive: 0.577 0.245 27.325;
+    --destructive-foreground: 0.985 0 0;
+    --border: 0.91 0 0;
+    --input: 0.91 0 0;
+    --ring: 0.55 0.17 150;
+    --chart-1: 0.646 0.222 41.116;
+    --chart-2: 0.6 0.118 184.704;
+    --chart-3: 0.398 0.07 227.392;
+    --chart-4: 0.828 0.189 84.429;
+    --chart-5: 0.769 0.188 70.08;
+    --sidebar: 1 0 0;
+    --sidebar-foreground: 0.15 0 0;
+    --sidebar-primary: 0.55 0.17 150;
+    --sidebar-primary-foreground: 1 0 0;
+    --sidebar-accent: 0.94 0.005 220;
+    --sidebar-accent-foreground: 0.15 0 0;
+    --sidebar-border: 0.91 0 0;
+    --sidebar-ring: 0.55 0.17 150;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    overflow: hidden;
+  }
+}
+
+@layer utilities {
+  .wa-header-bg {
+    background-color: oklch(0.35 0.12 150);
+  }
+
+  .wa-sent-bubble {
+    background-color: oklch(0.88 0.07 150);
+  }
+
+  .wa-chat-background {
+    background-color: oklch(0.95 0.01 220);
+  }
+
+  .wa-sidebar-bg {
+    background-color: oklch(1 0 0);
+  }
+
+  .wa-search-bg {
+    background-color: oklch(0.96 0 0);
+  }
+
+  .wa-active-conv {
+    background-color: oklch(0.94 0.005 220);
+  }
+
+  .wa-hover-conv:hover {
+    background-color: oklch(0.97 0 0);
+  }
+
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background-color: oklch(0.85 0 0);
+    border-radius: 3px;
+  }
+}
